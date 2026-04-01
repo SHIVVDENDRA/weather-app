@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Real-time Weather App — Get live temperature, humidity, wind speed and conditions for any city worldwide." />
+  <title>WeatherPulse — Real-Time Weather</title>
+
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet" />
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Outfit:wght@300;400;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="weather-clear" id="appBody">
+
+  <!-- ===== ANIMATED BACKGROUND ===== -->
+  <div class="bg-scene" id="bgScene">
+    <div class="bg-gradient" id="bgGradient"></div>
+    <div class="particles-container" id="particles"></div>
+    <!-- Sun / Moon -->
+    <div class="celestial-body" id="celestialBody"></div>
+    <!-- Clouds -->
+    <div class="cloud cloud-1" id="cloud1"></div>
+    <div class="cloud cloud-2" id="cloud2"></div>
+    <div class="cloud cloud-3" id="cloud3"></div>
+  </div>
+
+  <!-- ===== MAIN APP ===== -->
+  <div class="app-wrapper">
+
+    <!-- Header -->
+    <header class="app-header text-center position-relative" data-aos="fade-down">
+      <div class="position-absolute top-0 end-0 mt-2 me-2">
+        <button id="themeToggle" class="btn theme-toggle-btn rounded-circle" aria-label="Toggle theme">
+          <i class="bi bi-brightness-high-fill" id="themeIcon"></i>
+        </button>
+      </div>
+      <div class="app-logo">
+        <i class="bi bi-cloud-sun-fill logo-icon" id="headerIcon"></i>
+        <span class="app-name">Weather<span class="brand-accent">Pulse</span></span>
+      </div>
+      <p class="app-slogan">Real-time weather, anywhere on Earth.</p>
+    </header>
+
+    <!-- Search Bar -->
+    <div class="search-section" id="searchSection">
+      <div class="search-card glass-card">
+        <div class="input-group search-group">
+          <span class="input-group-text search-icon-wrap">
+            <i class="bi bi-search search-icon" id="searchIcon"></i>
+          </span>
+          <input
+            type="text"
+            class="form-control search-input"
+            id="cityInput"
+            placeholder="Search city, e.g. Mumbai, London, Tokyo..."
+            autocomplete="off"
+            aria-label="City name"
+          />
+          <button class="btn search-btn" id="searchBtn" aria-label="Search weather">
+            <span id="searchBtnText"><i class="bi bi-send-fill me-1"></i>Search</span>
+            <span id="searchBtnSpinner" class="d-none">
+              <span class="spinner-border spinner-border-sm me-1" role="status"></span>Loading...
+            </span>
+          </button>
+        </div>
+        <!-- Quick City Pills -->
+        <div class="quick-cities mt-3">
+          <span class="quick-label">Quick:</span>
+          <button class="city-pill" data-city="Mumbai">🇮🇳 Mumbai</button>
+          <button class="city-pill" data-city="Delhi">🇮🇳 Delhi</button>
+          <button class="city-pill" data-city="London">🇬🇧 London</button>
+          <button class="city-pill" data-city="New York">🇺🇸 New York</button>
+          <button class="city-pill" data-city="Tokyo">🇯🇵 Tokyo</button>
+          <button class="city-pill" data-city="Dubai">🇦🇪 Dubai</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Error Message -->
+    <div class="text-center mt-3 d-none" id="errorBox">
+      <div class="error-card glass-card d-inline-flex align-items-center gap-2 px-4 py-3">
+        <i class="bi bi-exclamation-triangle-fill text-warning fs-5"></i>
+        <span id="errorText">City not found. Please try again.</span>
+      </div>
+    </div>
+
+    <!-- ===== WEATHER RESULT ===== -->
+    <div class="weather-result d-none" id="weatherResult">
+
+      <!-- Main Weather Card -->
+      <div class="main-card glass-card" id="mainCard">
+        <div class="row align-items-center g-0">
+          <div class="col-md-6 main-left">
+            <!-- Location -->
+            <div class="location-info">
+              <i class="bi bi-geo-alt-fill location-pin"></i>
+              <span class="city-name" id="cityName">—</span>
+              <span class="country-name" id="countryName">—</span>
+            </div>
+            <!-- Date/Time -->
+            <div class="date-time" id="dateTime">—</div>
+            <!-- Big Temp -->
+            <div class="temp-display">
+              <span class="temp-value" id="tempValue">—</span>
+              <span class="temp-unit">°C</span>
+            </div>
+            <!-- Condition -->
+            <div class="condition-label" id="conditionLabel">—</div>
+            <!-- Feels Like -->
+            <div class="feels-like mt-2">
+              <i class="bi bi-thermometer-half me-1"></i>
+              Feels like <strong id="feelsLike">—</strong>°C
+            </div>
+          </div>
+          <div class="col-md-6 main-right text-center">
+            <!-- Animated Weather Icon -->
+            <div class="weather-icon-wrap" id="weatherIconWrap">
+              <div class="weather-icon-anim" id="weatherIconAnim"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stats Row -->
+      <div class="row g-3 stats-row" id="statsRow">
+
+        <div class="col-6 col-lg-3">
+          <div class="stat-card glass-card" id="humidityCard">
+            <div class="stat-icon-wrap icon-blue">
+              <i class="bi bi-droplet-fill"></i>
+            </div>
+            <div class="stat-body">
+              <div class="stat-value" id="humidityVal">—</div>
+              <div class="stat-label">Humidity</div>
+              <div class="stat-bar mt-2">
+                <div class="stat-bar-fill fill-blue" id="humidityBar" style="width:0%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-6 col-lg-3">
+          <div class="stat-card glass-card" id="windCard">
+            <div class="stat-icon-wrap icon-teal">
+              <i class="bi bi-wind"></i>
+            </div>
+            <div class="stat-body">
+              <div class="stat-value" id="windVal">—</div>
+              <div class="stat-label">Wind Speed</div>
+              <div class="wind-dir mt-2" id="windDir">
+                <i class="bi bi-compass-fill me-1"></i><span id="windDirText">—</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-6 col-lg-3">
+          <div class="stat-card glass-card" id="uvCard">
+            <div class="stat-icon-wrap icon-orange">
+              <i class="bi bi-sun-fill"></i>
+            </div>
+            <div class="stat-body">
+              <div class="stat-value" id="apparentVal">—</div>
+              <div class="stat-label">Apparent Temp</div>
+              <div class="stat-note mt-2" id="apparentNote">—</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-6 col-lg-3">
+          <div class="stat-card glass-card" id="coordCard">
+            <div class="stat-icon-wrap icon-purple">
+              <i class="bi bi-geo-fill"></i>
+            </div>
+            <div class="stat-body">
+              <div class="stat-value" id="coordVal">—</div>
+              <div class="stat-label">Coordinates</div>
+              <div class="stat-note mt-2" id="elevationNote">—</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Hourly Temperature Strip -->
+      <div class="hourly-section glass-card" id="hourlySection">
+        <div class="hourly-title">
+          <i class="bi bi-clock-history me-2"></i>Next 6 Hours
+        </div>
+        <div class="hourly-strip" id="hourlyStrip">
+          <!-- filled by JS -->
+        </div>
+      </div>
+
+      <!-- Footer note -->
+      <div class="data-source text-center mt-3">
+        <small><i class="bi bi-clouds me-1"></i>Powered by <strong>Open-Meteo</strong> — Free & No API Key Required</small>
+      </div>
+
+    </div><!-- /weather-result -->
+
+    <!-- Welcome State -->
+    <div class="welcome-state text-center" id="welcomeState">
+      <div class="welcome-icon" id="welcomeIcon">🌍</div>
+      <h3 class="welcome-title">Discover the Weather</h3>
+      <p class="welcome-sub">Search any city in the world to get live weather data,<br />temperature, humidity, wind speed and more.</p>
+    </div>
+
+  </div><!-- /app-wrapper -->
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- Custom JS -->
+  <script src="script.js"></script>
+</body>
+</html>
